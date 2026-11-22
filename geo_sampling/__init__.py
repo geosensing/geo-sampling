@@ -22,7 +22,7 @@ https://geosensing.github.io/geo_sampling/
 
 __version__ = "0.3.1"
 __author__ = "Suriyan Laohaprapanon, Gaurav Sood"
-__email__ = "gsood07@gmail.com"
+__email__ = ""
 
 # Import main classes and functions for easy access
 from .extractor import RoadExtractor, extract_roads
