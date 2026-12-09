@@ -113,6 +113,8 @@ CSV also carries `stratum` and `length_m`, the segment's length along the road.
 
 📁 **[Example Outputs](examples/outputs/)** - Download real sample data and plots
 
+<!-- adjacent:start -->
+
 ## 🔗 Adjacent Repositories
 
 - [geosensing/latlong-to-zip](https://github.com/geosensing/latlong-to-zip) — Reverse Geocode Lat/Long to Zip Codes using GeoNames, AskGeo, or Google. Compare Geocoding Services.
@@ -120,6 +122,9 @@ CSV also carries `stratum` and `length_m`, the segment's length along the road.
 - [geosensing/streetsense](https://github.com/geosensing/streetsense) — Street Sense: Learning from Google Street View
 - [geosensing/women-count](https://github.com/geosensing/women-count) — Missing Women on the streets of Delhi
 - [geosensing/ybar](https://github.com/geosensing/ybar) — Web application for mobile phones to crowdsource data collection from geographically distributed locations
+
+<!-- adjacent:end -->
+
 ## Authors
 
 Suriyan Laohaprapanon and Gaurav Sood
