@@ -117,11 +117,13 @@ CSV also carries `stratum` and `length_m`, the segment's length along the road.
 
 ## 🔗 Adjacent Repositories
 
-- [geosensing/latlong-to-zip](https://github.com/geosensing/latlong-to-zip) — Reverse Geocode Lat/Long to Zip Codes using GeoNames, AskGeo, or Google. Compare Geocoding Services.
-- [geosensing/autosense](https://github.com/geosensing/autosense) — AutoSense: Automated Street Condition Assessment
 - [geosensing/streetsense](https://github.com/geosensing/streetsense) — Street Sense: Learning from Google Street View
-- [geosensing/women-count](https://github.com/geosensing/women-count) — Missing Women on the streets of Delhi
-- [geosensing/ybar](https://github.com/geosensing/ybar) — Web application for mobile phones to crowdsource data collection from geographically distributed locations
+- [geosensing/autosense](https://github.com/geosensing/autosense) — AutoSense: Automated Street Condition Assessment
+- [geosensing/geoestimate](https://github.com/geosensing/geoestimate) — Inference from data collected using the geo-sampling, allocator pipeline
+- [geosensing/allocator](https://github.com/geosensing/allocator) — Efficiently collect data from geographically distributed locations
+- [geosensing/streetaqi](https://github.com/geosensing/streetaqi) — Street level measurements of AQI
+
+_Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
 
 <!-- adjacent:end -->
 
