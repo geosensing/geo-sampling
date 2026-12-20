@@ -118,9 +118,9 @@ CSV also carries `stratum` and `length_m`, the segment's length along the road.
 ## 🔗 Adjacent Repositories
 
 - [geosensing/streetsense](https://github.com/geosensing/streetsense) — Street Sense: Learning from Google Street View
-- [geosensing/autosense](https://github.com/geosensing/autosense) — AutoSense: Automated Street Condition Assessment
-- [geosensing/geoestimate](https://github.com/geosensing/geoestimate) — Inference from data collected using the geo-sampling, allocator pipeline
-- [geosensing/allocator](https://github.com/geosensing/allocator) — Efficiently collect data from geographically distributed locations
+- [geosensing/autosense](https://github.com/geosensing/autosense) — Assess street conditions at scale from sampled OpenStreetMap locations, Street View images and Cloud Vision
+- [geosensing/geoestimate](https://github.com/geosensing/geoestimate) — Design-aware means, totals and ratios with standard errors for spatial field samples
+- [geosensing/allocator](https://github.com/geosensing/allocator) — Plan field visits in Python: divide locations into balanced zones, find short routes, and assign them to workers
 - [geosensing/streetaqi](https://github.com/geosensing/streetaqi) — Street level measurements of AQI
 
 _Powered by [Adjacent](https://github.com/gojiplus/adjacent)_
