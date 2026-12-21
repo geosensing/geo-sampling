@@ -1,4 +1,4 @@
-# Geo sampling: Randomly sample locations on streets
+# geo-sampling: randomly sample locations on streets
 
 [![CI](https://github.com/geosensing/geo-sampling/actions/workflows/ci.yml/badge.svg)](https://github.com/geosensing/geo-sampling/actions/workflows/ci.yml)
 [![PyPI version](https://img.shields.io/pypi/v/geo_sampling.svg?maxAge=3600)](https://pypi.python.org/pypi/geo_sampling)
