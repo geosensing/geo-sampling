@@ -4,7 +4,7 @@ build-backend = "uv_build"
 
 [project]
 name = "geo-sampling"
-version = "0.3.1"
+version = "0.4.0"
 description = "Draw random samples of street locations in any region from OpenStreetMap, for field surveys"
 readme = "README.md"
 requires-python = ">=3.14"

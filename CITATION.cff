@@ -6,5 +6,5 @@ authors:
 - family-names: "Laohaprapanon"
   given-names: "Suriyan"
 title: "Geo sampling: Randomly Sample Locations on Streets"
-version: 0.3.1
+version: "0.4.0"
 url: "https://github.com/geosensing/geo-sampling"

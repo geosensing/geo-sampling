@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-02
+
+- Require Python 3.14 or later. Python 3.13 users can stay on 0.2.2.
+- Users upgrading from PyPI 0.2.2 can extract and sample roads with `geo-sampling workflow` or use `RoadExtractor` and `RoadSampler` in Python. The old standalone scripts are no longer installed.
+
 ### Added
 - Segments record `length_m`, their length along the road. Extracted and sampled CSVs carry it.
 - Sampled segments record `inclusion_prob`, the probability the draw included them, and `stratum` for stratified draws. The inverse of `inclusion_prob` is the design weight.
