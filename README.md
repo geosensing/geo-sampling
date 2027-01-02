@@ -10,7 +10,14 @@ Say you want to learn about the average number of potholes per kilometer of stre
 ## Sampling Strategy
 
 ### 1. Sampling Frame
-Get all the streets in the region of interest from [OpenStreetMap](https://www.openstreetmap.org/#map=5/51.500/-0.100). To accomplish that, the package first downloads administrative boundary data for the country in which the region is located in ESRI format from https://gadm.org/download_country.html. The administrative data is in multiple levels, for instance, cities are nested in states, which are nested in countries. The user can choose a city or state, but not a portion of a city. And then the package uses the [pyshp package](https://pypi.python.org/pypi/pyshp) to build a URL for the site http://extract.bbbike.org from which we can download the OSM data.
+Use a local OpenStreetMap road shapefile in WGS84 longitude and latitude. Request a Shapefile extract covering the entire region at [BBBike](https://extract.bbbike.org/), enter your own email address there, and unzip the result. Keep the `.shp`, `.shx` and `.dbf` files together. You can also use `gis_osm_roads_free_1.shp` from a [Geofabrik shapefile download](https://download.geofabrik.de/). The road type filter reads `type` or, if absent, `fclass`.
+
+```bash
+export GEO_SAMPLING_ROADS=/path/to/roads.shp
+geo-sampling extract "India" "NCT of Delhi" --output delhi_roads.csv
+```
+
+The Python and command-line examples below use this setting. The package still obtains the administrative boundary from GADM and clips the local roads to that boundary. It cannot detect a source file that covers only part of the region. If you replace the file during a Python session, call `get_roads(force_refresh=True)`. Automatic submission to BBBike without a local file is unverified.
 
 ### 2. Sampling Design
 
@@ -87,7 +94,7 @@ import geo_sampling as gs
 sample = gs.sample_roads_for_region("Singapore", "Central", n=100, strategy="random")
 
 # Plot and save
-gs.quick_plot(sample, title="Singapore Sample")
+gs.plot_road_segments(sample, title="Singapore Sample")
 sampler = gs.RoadSampler(sample)
 sampler.save_csv(sample, "singapore_sample.csv")
 ```

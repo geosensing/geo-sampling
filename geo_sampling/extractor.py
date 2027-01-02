@@ -1,7 +1,10 @@
 """Road extraction functionality."""
 
 import csv
+import os
 from pathlib import Path
+
+from pycountry import countries
 
 from ._types import SEGMENT_COLUMNS, RoadSegment, RoadTypeFilter
 from .data import GADMProvider, OSMProvider
@@ -40,7 +43,7 @@ class RoadExtractor:
 
         # Cached data
         self._road_segments: list[RoadSegment] | None = None
-        self._country_code: str | None = None
+        self._cache_key: tuple[str, str, int, int, str | None] | None = None
 
     def get_roads(
         self,
@@ -57,9 +60,19 @@ class RoadExtractor:
 
         Returns:
             List of RoadSegment objects
+
+        Raises:
+            ValueError: If the segment length is not positive.
         """
-        # Use cached results if available and not forcing refresh
-        if self._road_segments and not force_refresh:
+        if segment_length <= 0:
+            raise ValueError("Segment length must be positive")
+        local_roads = os.getenv("GEO_SAMPLING_ROADS")
+        key = (self.country, self.region, self.admin_level, segment_length, local_roads)
+        if (
+            self._road_segments is not None
+            and self._cache_key == key
+            and not force_refresh
+        ):
             return self._filter_by_road_types(self._road_segments, road_types)
 
         print(f"Extracting roads for {self.region}, {self.country}...")
@@ -78,18 +91,16 @@ class RoadExtractor:
             f"Bounding box: {bbox.min_lat:.3f}, {bbox.min_long:.3f} to {bbox.max_lat:.3f}, {bbox.max_long:.3f}"
         )
 
-        # Step 3: Download OSM data
-        print("Downloading OSM data from BBBike...")
-        roads_shapefile = self.osm.download_osm_data(region_polygon, self.region, bbox)
-        print(f"OSM data downloaded to: {roads_shapefile}")
-
-        # Step 4: Extract road segments
-        print("Extracting road segments...")
-        self._road_segments = self.osm.extract_road_segments(
-            roads_shapefile,
-            road_types if isinstance(road_types, list) else None,
-            segment_length,
-        )
+        if local_roads:
+            self._road_segments = self.osm.extract_road_segments(
+                local_roads, None, segment_length, boundary=region_polygon
+            )
+        else:
+            roads = self.osm.download_osm_data(region_polygon, self.region, bbox)
+            self._road_segments = self.osm.extract_road_segments(
+                roads, None, segment_length
+            )
+        self._cache_key = key
         print(f"Extracted {len(self._road_segments)} road segments")
 
         # Return filtered results
@@ -173,42 +184,13 @@ class RoadExtractor:
 
     def _get_country_code(self) -> str:
         """Get three-letter country code for the country."""
-        if self._country_code:
-            return self._country_code
-
-        # Simple mapping for common countries
-        # In a real implementation, you'd want a more comprehensive mapping
-        country_codes = {
-            "india": "IND",
-            "united states": "USA",
-            "usa": "USA",
-            "thailand": "THA",
-            "singapore": "SGP",
-            "united kingdom": "GBR",
-            "uk": "GBR",
-            "canada": "CAN",
-            "australia": "AUS",
-            "china": "CHN",
-            "japan": "JPN",
-            "germany": "DEU",
-            "france": "FRA",
-            "italy": "ITA",
-            "spain": "ESP",
-            "brazil": "BRA",
-            "mexico": "MEX",
-        }
-
-        country_lower = self.country.lower()
-        if country_lower in country_codes:
-            self._country_code = country_codes[country_lower]
-            return self._country_code
-
-        # Try first 3 letters as fallback
-        self._country_code = self.country[:3].upper()
-        print(
-            f"Warning: Using fallback country code '{self._country_code}' for '{self.country}'"
-        )
-        return self._country_code
+        name = self.country.strip()
+        if name.casefold() == "uk":
+            return "GBR"
+        try:
+            return countries.lookup(name).alpha_3
+        except LookupError as error:
+            raise ValueError(f"Unknown country: {self.country}") from error
 
     def _filter_by_road_types(
         self, segments: list[RoadSegment], road_types: RoadTypeFilter

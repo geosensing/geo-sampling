@@ -92,40 +92,22 @@ class RoadSampler:
             stratum_value = getattr(segment, by)
             strata[stratum_value].append(segment)
 
-        # Calculate sample sizes for each stratum
-        total_segments = len(available_segments)
+        if n < 0:
+            raise ValueError("Sample size cannot be negative")
+        # Largest remainders preserve the requested total. Independent rounding
+        # can allocate three draws when two are requested across equal strata.
+        total = len(available_segments)
         sampled_segments = []
-
-        # Proportional allocation
-        allocated = 0
         stratum_samples = {}
-
-        for stratum, stratum_segments in strata.items():
-            proportion = len(stratum_segments) / total_segments
-            stratum_n = int(round(n * proportion))
-
-            # Ensure we don't exceed available segments in this stratum
-            stratum_n = min(stratum_n, len(stratum_segments))
-            stratum_samples[stratum] = stratum_n
-            allocated += stratum_n
-
-        # Adjust for rounding errors - add remaining to largest strata
-        remaining = n - allocated
-        if remaining > 0:
-            # Sort strata by size and allocate remaining samples
-            sorted_strata = sorted(
-                strata.items(), key=lambda x: len(x[1]), reverse=True
+        remainders = {}
+        for stratum, group in strata.items():
+            stratum_samples[stratum], remainders[stratum] = divmod(
+                n * len(group), total
             )
-
-            for stratum, stratum_segments in sorted_strata:
-                if remaining <= 0:
-                    break
-
-                # Add one more if possible
-                current_allocation = stratum_samples[stratum]
-                if current_allocation < len(stratum_segments):
-                    stratum_samples[stratum] += 1
-                    remaining -= 1
+        remaining = n - sum(stratum_samples.values())
+        order = sorted(strata, key=remainders.__getitem__, reverse=True)
+        for stratum in order[:remaining]:
+            stratum_samples[stratum] += 1
 
         unsampled = sorted(str(s) for s, size in stratum_samples.items() if size == 0)
         if unsampled:

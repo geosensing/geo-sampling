@@ -181,8 +181,6 @@ sample = gs.sample_roads_for_region("Singapore", "Central", n=100)
 # Plot results
 gs.plot_road_segments(sample, title="Singapore Road Sample")
 
-# Or use quick plot
-gs.quick_plot(sample, title="Singapore Sample")
 """
     print(python_code)
     print()

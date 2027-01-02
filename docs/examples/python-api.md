@@ -147,7 +147,7 @@ sample = gs.sample_roads_for_region(
 )
 
 # Quick plotting
-gs.quick_plot(sample, title="Delhi Sample")
+gs.plot_road_segments(sample, title="Delhi Sample")
 
 # Get region summary without full extraction
 summary = gs.get_road_summary("India", "NCT of Delhi")

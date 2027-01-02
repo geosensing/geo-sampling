@@ -223,7 +223,7 @@ def demonstrate_convenience_api():
         print(f"Sample types: { {s.osm_type for s in quick_sample} }")
 
         # Quick plot
-        gs.quick_plot(quick_sample, title="Quick API Sample")
+        gs.plot_road_segments(quick_sample, title="Quick API Sample")
 
     except Exception as e:
         print(f"Convenience API failed: {e}")

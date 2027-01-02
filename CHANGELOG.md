@@ -7,7 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.0] - 2027-01-02
+
+- Require Python 3.14 or later. Python 3.13 users can stay on 0.2.2.
+- Users upgrading from PyPI 0.2.2 can extract and sample roads with `geo-sampling workflow` or use `RoadExtractor` and `RoadSampler` in Python. The old standalone scripts are no longer installed.
+
 ### Added
+- Set `GEO_SAMPLING_ROADS` to a local WGS84 roads shapefile to bypass live BBBike requests. Roads are clipped to the selected region without connecting separate parts.
 - Segments record `length_m`, their length along the road. Extracted and sampled CSVs carry it.
 - Sampled segments record `inclusion_prob`, the probability the draw included them, and `stratum` for stratified draws. The inverse of `inclusion_prob` is the design weight.
 
@@ -17,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `stratified_sample` warns when a stratum is too small to receive a unit.
 
 ### Fixed
+- Allocate stratified samples by largest remainder to return exactly the requested number.
+- Use ISO country codes and match full region names. Preserve islands and holes when reading boundaries. Reject shapes the BBBike polygon request cannot represent.
+- Filter road types after extraction and refresh cached segments when the length changes.
 - Splitting roads read the UTM zone from the wrong fields and raised a projection error; it now uses the zone number and letter. Splitting no longer emits a zero-length piece at the end of a road whose length is an exact multiple of the segment length.
 
 ## [0.3.1] - 2025-01-17
