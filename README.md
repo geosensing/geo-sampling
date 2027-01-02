@@ -10,7 +10,7 @@ Say you want to learn about the average number of potholes per kilometer of stre
 ## Sampling Strategy
 
 ### 1. Sampling Frame
-Use a local OpenStreetMap road shapefile in WGS84 longitude and latitude. Request a Shapefile extract covering the entire region at [BBBike](https://extract.bbbike.org/), enter your own email address there, and unzip the result. Keep the `.shp`, `.shx` and `.dbf` files together. The road type filter reads the `type` field.
+Use a local OpenStreetMap road shapefile in WGS84 longitude and latitude. Request a Shapefile extract covering the entire region at [BBBike](https://extract.bbbike.org/), enter your own email address there, and unzip the result. Keep the `.shp`, `.shx` and `.dbf` files together. You can also use `gis_osm_roads_free_1.shp` from a [Geofabrik shapefile download](https://download.geofabrik.de/). The road type filter reads `type` or, if absent, `fclass`.
 
 ```bash
 export GEO_SAMPLING_ROADS=/path/to/roads.shp

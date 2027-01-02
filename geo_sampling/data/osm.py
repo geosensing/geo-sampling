@@ -242,6 +242,14 @@ class OSMProvider:
         # Get field names
         field_names = [field[0] for field in sf.fields[1:]]
 
+        type_index = next(
+            (
+                field_names.index(key)
+                for key in ("type", "fclass")
+                if key in field_names
+            ),
+            None,
+        )
         segments = []
         segment_id = 1
 
@@ -258,9 +266,7 @@ class OSMProvider:
             osm_name = str(
                 rec[field_names.index("name")] if "name" in field_names else ""
             )
-            osm_type = str(
-                rec[field_names.index("type")] if "type" in field_names else "unknown"
-            )
+            osm_type = str(rec[type_index]) if type_index is not None else "unknown"
 
             # Filter by road type if specified
             if road_types and osm_type not in road_types:

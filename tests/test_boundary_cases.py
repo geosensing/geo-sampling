@@ -87,12 +87,13 @@ def test_holes_cannot_be_silently_filled(tmp_path):
         )
 
 
-def test_local_roads_clip_parts_without_connecting_them(tmp_path, monkeypatch):
+@pytest.mark.parametrize("field", ["type", "fclass"])
+def test_local_roads_clip_parts_without_connecting_them(tmp_path, monkeypatch, field):
     from shapely.geometry import box
 
     roads = tmp_path / "roads.shp"
     with shapefile.Writer(str(roads)) as writer:
-        writer.field("type", "C")
+        writer.field(field, "C")
         writer.line([[(10, 45), (10.002, 45)], [(10.004, 45), (10.006, 45)]])
         writer.record("primary")
     extractor = RoadExtractor("Austria", "West", data_dir=str(tmp_path))
