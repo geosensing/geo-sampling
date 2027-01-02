@@ -56,7 +56,7 @@ One command, `geo-sampling`, with subcommands; see `geo_sampling/cli.py`.
 - BBBike.org extract URLs are dynamically generated via web scraping
 - Road segments are split into 500m chunks for consistent sampling density
 - Geographic transformations use UTM coordinate system for distance calculations
-- CI runs on Python 3.11+ with ruff for code quality and formatting
+- CI runs on Python 3.14+ with ruff for code quality and formatting
 
 ## Dependencies
 
