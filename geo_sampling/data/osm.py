@@ -3,15 +3,14 @@
 import os
 import time
 import zipfile
-from typing import List, Optional, Tuple
 from urllib.parse import urlencode
 
-import requests
-from bs4 import BeautifulSoup
-import shapefile
-from shapely.geometry import Polygon, LineString
 import pyproj
+import requests
+import shapefile
 import utm
+from bs4 import BeautifulSoup
+from shapely.geometry import LineString, MultiPolygon, Polygon
 
 from .._types import BoundingBox, RoadSegment
 
@@ -33,7 +32,10 @@ class OSMProvider:
         os.makedirs(data_dir, exist_ok=True)
 
     def generate_extract_url(
-        self, region_polygon: Polygon, region_name: str, bbox: BoundingBox
+        self,
+        region_polygon: Polygon | MultiPolygon,
+        region_name: str,
+        bbox: BoundingBox,
     ) -> str:
         """Generate BBBike extract URL for a polygon region.
 
@@ -76,6 +78,9 @@ class OSMProvider:
 
         Returns:
             Extract job ID for checking status
+
+        Raises:
+            RuntimeError: BBBike did not return an extract ID.
         """
         print("Submitting extract request...")
         response = requests.get(extract_url, timeout=30)
@@ -89,7 +94,7 @@ class OSMProvider:
 
         # Check for redirect or confirmation page
         for link in soup.find_all("a", href=True):
-            href = link["href"]
+            href = str(link["href"])
             if "extract" in href and "id=" in href:
                 # Extract ID from URL parameter
                 extract_id = href.split("id=")[1].split("&")[0]
@@ -113,7 +118,7 @@ class OSMProvider:
         print(f"Extract job submitted with ID: {extract_id}")
         return extract_id
 
-    def check_extract_status(self, extract_id: str) -> Optional[str]:
+    def check_extract_status(self, extract_id: str) -> str | None:
         """Check status of BBBike extract job.
 
         Args:
@@ -132,7 +137,7 @@ class OSMProvider:
             soup = BeautifulSoup(response.text, "html.parser")
 
             for link in soup.find_all("a", href=True):
-                href = link["href"]
+                href = str(link["href"])
                 if href.endswith(".zip") and "shp" in href:
                     # Found download link
                     download_url = (
@@ -149,7 +154,10 @@ class OSMProvider:
             return None
 
     def download_osm_data(
-        self, region_polygon: Polygon, region_name: str, bbox: BoundingBox
+        self,
+        region_polygon: Polygon | MultiPolygon,
+        region_name: str,
+        bbox: BoundingBox,
     ) -> str:
         """Download OSM data for a region and return path to road shapefile.
 
@@ -160,6 +168,10 @@ class OSMProvider:
 
         Returns:
             Path to the roads shapefile (without .shp extension)
+
+        Raises:
+            TimeoutError: The extract did not finish in time.
+            FileNotFoundError: The archive contains no roads shapefile.
         """
         # Generate extract URL
         extract_url = self.generate_extract_url(region_polygon, region_name, bbox)
@@ -172,7 +184,7 @@ class OSMProvider:
         print("Waiting for extract to complete...")
         download_url = None
 
-        for attempt in range(self.MAX_WAIT_TIME):
+        for _attempt in range(self.MAX_WAIT_TIME):
             download_url = self.check_extract_status(extract_id)
             if download_url:
                 break
@@ -207,9 +219,9 @@ class OSMProvider:
     def extract_road_segments(
         self,
         shapefile_path: str,
-        road_types: Optional[List[str]] = None,
+        road_types: list[str] | None = None,
         segment_length: int = 500,
-    ) -> List[RoadSegment]:
+    ) -> list[RoadSegment]:
         """Extract road segments from OSM shapefile.
 
         Args:
@@ -231,6 +243,8 @@ class OSMProvider:
         for record in sf.iterShapeRecords():
             shape = record.shape
             rec = record.record
+            if shape is None or rec is None:
+                continue
 
             # Extract road metadata
             osm_id = str(
@@ -252,10 +266,7 @@ class OSMProvider:
                 continue
 
             # Convert to LineString and split into segments
-            if shape.shapeType == 3:  # Polyline
-                line = LineString(shape.points)
-            else:  # PolylineZ
-                line = LineString([(x, y) for x, y, z in shape.points])
+            line = LineString([(point[0], point[1]) for point in shape.points])
 
             # Split line into segments of specified length
             split_segments = self._split_linestring(line, segment_length)
@@ -283,8 +294,10 @@ class OSMProvider:
 
         return segments
 
-    def _simplify_polygon_for_bbbike(self, polygon: Polygon) -> Polygon:
+    def _simplify_polygon_for_bbbike(self, polygon: Polygon | MultiPolygon) -> Polygon:
         """Simplify polygon to meet BBBike point limit."""
+        if not isinstance(polygon, Polygon):
+            raise ValueError("BBBike requires a single connected region polygon")
         if len(polygon.exterior.coords) <= self.MAX_EXTRACT_POINTS:
             return polygon
 
@@ -296,14 +309,17 @@ class OSMProvider:
             len(simplified.exterior.coords) > self.MAX_EXTRACT_POINTS
             and tolerance < 0.1
         ):
-            simplified = polygon.simplify(tolerance)
+            candidate = polygon.simplify(tolerance)
+            if not isinstance(candidate, Polygon):
+                break
+            simplified = candidate
             tolerance *= 1.5
 
         return simplified
 
     def _split_linestring(
         self, line: LineString, segment_length: int
-    ) -> List[Tuple[LineString, float]]:
+    ) -> list[tuple[LineString, float]]:
         """Split a LineString into segments of specified length.
 
         Returns each piece with its length along the road in meters. The piece

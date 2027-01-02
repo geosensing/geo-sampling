@@ -6,7 +6,7 @@ This package implements a systematic approach to sampling street locations for d
 
 Get all the streets in the region of interest from [OpenStreetMap](https://www.openstreetmap.org/). The package:
 
-1. Downloads administrative boundary data from [GADM](http://www.gadm.org/) in ESRI format
+1. Downloads administrative boundary data from [GADM](https://gadm.org/) in ESRI format
 2. Identifies the geographic bounds of your region of interest
 3. Extracts road data from [BBBike.org](http://extract.bbbike.org) for the bounded area
 4. Processes the road network into manageable segments

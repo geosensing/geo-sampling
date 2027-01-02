@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import List, Optional, Union
 
 
 def _optional(data: dict, key: str, convert):
@@ -55,9 +54,9 @@ class RoadSegment:
     start_long: float
     end_lat: float
     end_long: float
-    length_m: Optional[float] = None
-    stratum: Optional[str] = None
-    inclusion_prob: Optional[float] = None
+    length_m: float | None = None
+    stratum: str | None = None
+    inclusion_prob: float | None = None
 
     @classmethod
     def from_dict(cls, data: dict) -> RoadSegment:
@@ -103,5 +102,5 @@ class BoundingBox:
     max_long: float
 
 
-RoadTypeFilter = Optional[Union[str, List[str]]]
+RoadTypeFilter = str | list[str] | None
 """Type alias for road type filtering - can be single type or list of types."""

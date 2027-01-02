@@ -1,0 +1,21 @@
+# Managed by copier — records template version for `copier update`. Do not edit.
+_commit: v1.10.0
+_src_path: gh:gojiplus/py-canon
+author_email: suriyant@gmail.com
+author_name: Suriyan Laohaprapanon
+coverage_floor: 0
+default_branch: public
+description: Draw random samples of street locations in any region from OpenStreetMap,
+    for field surveys
+keywords:
+- geo
+- street
+- road
+- openstreetmap
+- osm
+- city
+needs_cli: true
+org: geosensing
+package_name: geo_sampling
+project_name: geo-sampling
+topic_classifier: 'Topic :: Scientific/Engineering :: Information Analysis'

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Basic Workflow Example - Delhi Road Sampling
@@ -24,6 +23,7 @@ OUTPUT: Results are saved to examples/outputs/01_basic_workflow/
 
 import os
 import time
+
 import geo_sampling as gs
 
 
@@ -220,7 +220,7 @@ def demonstrate_convenience_api():
         )
 
         print(f"✓ Quick sample of {len(quick_sample)} segments")
-        print(f"Sample types: {set(s.osm_type for s in quick_sample)}")
+        print(f"Sample types: { {s.osm_type for s in quick_sample} }")
 
         # Quick plot
         gs.quick_plot(quick_sample, title="Quick API Sample")

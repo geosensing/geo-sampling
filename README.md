@@ -10,7 +10,7 @@ Say you want to learn about the average number of potholes per kilometer of stre
 ## Sampling Strategy
 
 ### 1. Sampling Frame
-Get all the streets in the region of interest from [OpenStreetMap](https://www.openstreetmap.org/#map=5/51.500/-0.100). To accomplish that, the package first downloads administrative boundary data for the country in which the region is located in ESRI format from http://www.gadm.org/country. The administrative data is in multiple levels, for instance, cities are nested in states, which are nested in countries. The user can choose a city or state, but not a portion of a city. And then the package uses the [pyshp package](https://pypi.python.org/pypi/pyshp) to build a URL for the site http://extract.bbbike.org from which we can download the OSM data.
+Get all the streets in the region of interest from [OpenStreetMap](https://www.openstreetmap.org/#map=5/51.500/-0.100). To accomplish that, the package first downloads administrative boundary data for the country in which the region is located in ESRI format from https://gadm.org/download_country.html. The administrative data is in multiple levels, for instance, cities are nested in states, which are nested in countries. The user can choose a city or state, but not a portion of a city. And then the package uses the [pyshp package](https://pypi.python.org/pypi/pyshp) to build a URL for the site http://extract.bbbike.org from which we can download the OSM data.
 
 ### 2. Sampling Design
 
@@ -84,11 +84,7 @@ geo-sampling workflow "Singapore" "Central" \
 import geo_sampling as gs
 
 # Quick sampling for research
-sample = gs.sample_roads_for_region(
-    "Singapore", "Central",
-    n=100,
-    strategy="random"
-)
+sample = gs.sample_roads_for_region("Singapore", "Central", n=100, strategy="random")
 
 # Plot and save
 gs.quick_plot(sample, title="Singapore Sample")
@@ -111,7 +107,7 @@ CSV also carries `stratum` and `length_m`, the segment's length along the road.
 
 💻 **[CLI Usage Guide](https://geosensing.github.io/geo-sampling/examples/cli-usage.html)** - Command-line interface examples
 
-📁 **[Example Outputs](examples/outputs/)** - Download real sample data and plots
+📁 **[Generate sample CSV files and plots](examples/generate_sample_outputs.py)**
 
 <!-- adjacent:start -->
 

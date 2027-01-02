@@ -1,14 +1,13 @@
 """Modern command-line interface for geo_sampling."""
 
 import sys
-from typing import Optional
 
 import click
 
 from . import __version__
+from .convenience import get_road_summary, sample_roads_for_region
 from .extractor import RoadExtractor
 from .sampler import RoadSampler, load_segments_from_csv
-from .convenience import sample_roads_for_region, get_road_summary
 
 
 @click.group()
@@ -19,7 +18,6 @@ def cli():
     This tool helps you randomly sample street locations for data collection
     by downloading OpenStreetMap data and processing road segments.
     """
-    pass
 
 
 @cli.command()
@@ -54,6 +52,16 @@ def extract(
 
     Downloads administrative boundaries and OpenStreetMap data, then extracts
     road segments split into specified lengths.
+
+    Args:
+        country: Country name or ISO code.
+        region: Region to extract within the country.
+        admin_level: Administrative level of the region.
+        road_types: Road classes to retain.
+        output: Output CSV path.
+        segment_length: Target length of a segment in meters.
+        plot: Display a map of the result.
+        data_dir: Directory for downloaded files.
 
     Examples:
 
@@ -114,13 +122,22 @@ def sample(
     road_types: tuple,
     output: str,
     strategy: str,
-    seed: Optional[int],
+    seed: int | None,
     plot: bool,
 ):
     """Sample road segments from an extracted dataset.
 
     Takes a CSV file of extracted road segments and creates a random or
     stratified sample.
+
+    Args:
+        input_file: CSV file containing road segments.
+        sample_size: Number of segments to draw.
+        road_types: Road classes to retain.
+        output: Output CSV path.
+        strategy: Sampling method.
+        seed: Seed for repeatable sampling.
+        plot: Display a map of the result.
 
     Examples:
 
@@ -216,7 +233,7 @@ def workflow(
     output: str,
     segment_length: int,
     strategy: str,
-    seed: Optional[int],
+    seed: int | None,
     plot: bool,
     data_dir: str,
 ):
@@ -224,6 +241,19 @@ def workflow(
 
     This command combines extraction and sampling into a single operation,
     which is convenient for most use cases.
+
+    Args:
+        country: Country name or ISO code.
+        region: Region to extract within the country.
+        sample_size: Number of segments to draw.
+        admin_level: Administrative level of the region.
+        road_types: Road classes to retain.
+        output: Output CSV path.
+        segment_length: Target length of a segment in meters.
+        strategy: Sampling method.
+        seed: Seed for repeatable sampling.
+        plot: Display a map of the result.
+        data_dir: Directory for downloaded files.
 
     Examples:
 
@@ -283,6 +313,12 @@ def info(country: str, region: str, admin_level: int, data_dir: str):
     """Show information about roads in a region.
 
     Extracts road data and displays summary statistics without saving files.
+
+    Args:
+        country: Country name or ISO code.
+        region: Region to extract within the country.
+        admin_level: Administrative level of the region.
+        data_dir: Directory for downloaded files.
 
     Examples:
 

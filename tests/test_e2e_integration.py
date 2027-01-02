@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 End-to-end integration tests for geo_sampling.
@@ -10,11 +9,12 @@ and plotting. They use Singapore as a test region for speed and reliability.
 
 import os
 import shutil
-import tempfile
-import unittest
 import subprocess
 import sys
+import tempfile
+import unittest
 from unittest.mock import patch
+
 import matplotlib
 
 matplotlib.use("Agg")  # Use non-interactive backend for testing

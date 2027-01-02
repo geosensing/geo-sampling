@@ -31,7 +31,7 @@ class TestSplitLinestring(unittest.TestCase):
         pieces = self.split([(0, 0), (700, 0), (700, 500)])
         lengths = [length for _, length in pieces]
         self.assertEqual(len(pieces), 3)
-        for got, expected in zip(lengths, [500, 500, 200]):
+        for got, expected in zip(lengths, [500, 500, 200], strict=False):
             self.assertAlmostEqual(got, expected, places=3)
         self.assertAlmostEqual(sum(lengths), 1200, places=3)
 

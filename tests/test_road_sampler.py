@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for RoadSampler class and sampling functionality.
@@ -11,13 +10,14 @@ stratified sampling, and various filtering operations.
 import os
 import tempfile
 import unittest
+
 import matplotlib
 
 matplotlib.use("Agg")  # Use non-interactive backend for testing
 import matplotlib.pyplot as plt
 
-from geo_sampling.sampler import RoadSampler, load_segments_from_csv, sample_roads
 from geo_sampling._types import RoadSegment
+from geo_sampling.sampler import RoadSampler, load_segments_from_csv, sample_roads
 
 
 class TestRoadSampler(unittest.TestCase):
@@ -107,8 +107,8 @@ class TestRoadSampler(unittest.TestCase):
         self.assertEqual(len(sample), 20)
 
         # Check that all road types are represented
-        sample_types = set(s.osm_type for s in sample)
-        original_types = set(s.osm_type for s in self.test_segments)
+        sample_types = {s.osm_type for s in sample}
+        original_types = {s.osm_type for s in self.test_segments}
         self.assertTrue(
             len(sample_types) > 1, "Stratified sample should include multiple types"
         )
@@ -276,7 +276,7 @@ class TestRoadSampler(unittest.TestCase):
         self.assertEqual(set(summary.keys()), expected_types)
 
         # Each type should have count of 10 (50 segments / 5 types)
-        for road_type, count in summary.items():
+        for _road_type, count in summary.items():
             self.assertEqual(count, 10)
 
         # Total count should equal original segment count
@@ -312,7 +312,7 @@ class TestRoadSampler(unittest.TestCase):
             self.assertTrue(all(isinstance(s, RoadSegment) for s in loaded_segments))
 
             # Check data integrity
-            for original, loaded in zip(sample, loaded_segments):
+            for original, loaded in zip(sample, loaded_segments, strict=False):
                 self.assertEqual(original.segment_id, loaded.segment_id)
                 self.assertEqual(original.osm_id, loaded.osm_id)
                 self.assertEqual(original.osm_name, loaded.osm_name)
@@ -357,42 +357,40 @@ class TestRoadSampler(unittest.TestCase):
         """Test pandas DataFrame conversion using real pandas."""
         sample = self.sampler.random_sample(5, seed=42)
 
-        try:
-            import pandas as pd
+        import pandas as pd
 
-            # Test DataFrame conversion
-            result = self.sampler.to_dataframe(sample)
+        # Test DataFrame conversion
+        result = self.sampler.to_dataframe(sample)
 
-            # Should be a pandas DataFrame
-            self.assertIsInstance(result, pd.DataFrame)
+        # Should be a pandas DataFrame
+        self.assertIsInstance(result, pd.DataFrame)
 
-            # Should have correct number of rows
-            self.assertEqual(len(result), 5)
+        # Should have correct number of rows
+        self.assertEqual(len(result), 5)
 
-            # Should have expected columns
-            expected_columns = {
-                "segment_id",
-                "osm_id",
-                "osm_name",
-                "osm_type",
-                "start_lat",
-                "start_long",
-                "end_lat",
-                "end_long",
-                "length_m",
-                "stratum",
-                "inclusion_prob",
-            }
-            self.assertEqual(set(result.columns), expected_columns)
+        # Should have expected columns
+        expected_columns = {
+            "segment_id",
+            "osm_id",
+            "osm_name",
+            "osm_type",
+            "start_lat",
+            "start_long",
+            "end_lat",
+            "end_long",
+            "length_m",
+            "stratum",
+            "inclusion_prob",
+        }
+        self.assertEqual(set(result.columns), expected_columns)
 
-            # Check data types
-            self.assertEqual(result["segment_id"].dtype, "int64")
-            self.assertEqual(result["osm_id"].dtype, "object")
-            self.assertTrue(result["start_lat"].dtype in ["float64", "float32"])
-
-        except ImportError:
-            # Skip this test if pandas is not available
-            self.skipTest("pandas not available for testing")
+        # Check data types
+        self.assertEqual(result["segment_id"].dtype, "int64")
+        self.assertTrue(pd.api.types.is_string_dtype(result["osm_id"]))
+        self.assertEqual(
+            result["osm_id"].tolist(), [segment.osm_id for segment in sample]
+        )
+        self.assertTrue(result["start_lat"].dtype in ["float64", "float32"])
 
 
 class TestSamplingUtilityFunctions(unittest.TestCase):

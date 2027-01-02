@@ -17,28 +17,30 @@ Basic usage:
     >>> sample.plot()
 
 For more examples, see the documentation at:
-https://geosensing.github.io/geo_sampling/
+https://geosensing.github.io/geo-sampling/
 """
 
-__version__ = "0.3.1"
-__author__ = "Suriyan Laohaprapanon, Gaurav Sood"
-__email__ = ""
+from importlib.metadata import version
 
 # Import main classes and functions for easy access
-from .extractor import RoadExtractor, extract_roads
-from .sampler import RoadSampler, load_segments_from_csv, sample_roads
-from ._types import RoadSegment, BoundingBox
-from .visualization import plot_road_segments, RoadPlotter
+from ._types import BoundingBox, RoadSegment
 from .convenience import (
-    sample_roads_for_region,
     extract_and_save,
-    sample_and_save,
-    quick_plot,
     get_road_summary,
+    quick_plot,
+    sample_and_save,
+    sample_roads_for_region,
 )
 
 # Import data providers for advanced usage
 from .data import GADMProvider, OSMProvider
+from .extractor import RoadExtractor, extract_roads
+from .sampler import RoadSampler, load_segments_from_csv, sample_roads
+from .visualization import RoadPlotter, plot_road_segments
+
+__author__ = "Suriyan Laohaprapanon, Gaurav Sood"
+__email__ = ""
+__version__ = version("geo-sampling")
 
 __all__ = [
     # Main classes
