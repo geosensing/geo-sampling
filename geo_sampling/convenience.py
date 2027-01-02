@@ -1,7 +1,5 @@
 """High-level convenience functions for common workflows."""
 
-from typing import List, Optional
-
 from ._types import RoadSegment, RoadTypeFilter
 from .extractor import RoadExtractor
 from .sampler import RoadSampler
@@ -15,9 +13,9 @@ def sample_roads_for_region(
     road_types: RoadTypeFilter = None,
     segment_length: int = 500,
     strategy: str = "random",
-    seed: Optional[int] = None,
+    seed: int | None = None,
     data_dir: str = "data",
-) -> List[RoadSegment]:
+) -> list[RoadSegment]:
     """One-liner function to extract and sample roads for a region.
 
     This function handles the complete workflow:
@@ -43,6 +41,9 @@ def sample_roads_for_region(
         ...     "India", "NCT of Delhi", n=1000,
         ...     road_types=["primary", "secondary"]
         ... )
+
+    Raises:
+        ValueError: The sampling strategy is unknown.
     """
     # Extract roads
     extractor = RoadExtractor(country, region, admin_level, data_dir)
@@ -67,7 +68,7 @@ def extract_and_save(
     road_types: RoadTypeFilter = None,
     segment_length: int = 500,
     data_dir: str = "data",
-) -> List[RoadSegment]:
+) -> list[RoadSegment]:
     """Extract roads and save directly to CSV.
 
     Args:
@@ -98,9 +99,9 @@ def sample_and_save(
     road_types: RoadTypeFilter = None,
     segment_length: int = 500,
     strategy: str = "random",
-    seed: Optional[int] = None,
+    seed: int | None = None,
     data_dir: str = "data",
-) -> List[RoadSegment]:
+) -> list[RoadSegment]:
     """Extract roads, sample, and save directly to CSV.
 
     Args:
@@ -141,12 +142,12 @@ def sample_and_save(
 def quick_plot(
     country: str,
     region: str,
-    n: Optional[int] = None,
+    n: int | None = None,
     admin_level: int = 1,
     road_types: RoadTypeFilter = None,
     segment_length: int = 500,
     data_dir: str = "data",
-) -> List[RoadSegment]:
+) -> list[RoadSegment]:
     """Quick function to extract roads and show a plot.
 
     Args:

@@ -1,7 +1,6 @@
 """Road extraction functionality."""
 
 import csv
-from typing import List, Optional, Union
 from pathlib import Path
 
 from ._types import SEGMENT_COLUMNS, RoadSegment, RoadTypeFilter
@@ -40,15 +39,15 @@ class RoadExtractor:
         self.osm = OSMProvider(data_dir)
 
         # Cached data
-        self._road_segments: Optional[List[RoadSegment]] = None
-        self._country_code: Optional[str] = None
+        self._road_segments: list[RoadSegment] | None = None
+        self._country_code: str | None = None
 
     def get_roads(
         self,
         road_types: RoadTypeFilter = None,
         segment_length: int = 500,
         force_refresh: bool = False,
-    ) -> List[RoadSegment]:
+    ) -> list[RoadSegment]:
         """Extract road segments for the configured region.
 
         Args:
@@ -96,20 +95,18 @@ class RoadExtractor:
         # Return filtered results
         return self._filter_by_road_types(self._road_segments, road_types)
 
-    def get_available_road_types(self) -> List[str]:
+    def get_available_road_types(self) -> list[str]:
         """Get list of available road types in the extracted data.
 
         Returns:
             Sorted list of unique road types
         """
-        if not self._road_segments:
-            self.get_roads()  # Extract roads first
-
-        return sorted(set(segment.osm_type for segment in self._road_segments))
+        segments = self._road_segments or self.get_roads()
+        return sorted({segment.osm_type for segment in segments})
 
     def save_csv(
         self,
-        path: Union[str, Path],
+        path: str | Path,
         road_types: RoadTypeFilter = None,
         segment_length: int = 500,
     ) -> None:
@@ -134,7 +131,7 @@ class RoadExtractor:
         self,
         road_types: RoadTypeFilter = None,
         segment_length: int = 500,
-        title: Optional[str] = None,
+        title: str | None = None,
         figsize: tuple = (12, 10),
     ) -> None:
         """Plot the extracted road segments.
@@ -214,8 +211,8 @@ class RoadExtractor:
         return self._country_code
 
     def _filter_by_road_types(
-        self, segments: List[RoadSegment], road_types: RoadTypeFilter
-    ) -> List[RoadSegment]:
+        self, segments: list[RoadSegment], road_types: RoadTypeFilter
+    ) -> list[RoadSegment]:
         """Filter segments by road types."""
         if not road_types:
             return segments
@@ -234,7 +231,7 @@ def extract_roads(
     road_types: RoadTypeFilter = None,
     segment_length: int = 500,
     data_dir: str = "data",
-) -> List[RoadSegment]:
+) -> list[RoadSegment]:
     """Convenience function to extract roads in one call.
 
     Args:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for RoadExtractor class and road extraction functionality.
@@ -8,13 +7,13 @@ This module tests the RoadExtractor class basic functionality without
 requiring network operations.
 """
 
+import os
+import tempfile
 import unittest
 from unittest.mock import patch
-import tempfile
-import os
 
-from geo_sampling.extractor import RoadExtractor, extract_roads
 from geo_sampling._types import RoadSegment
+from geo_sampling.extractor import RoadExtractor, extract_roads
 
 
 class TestRoadExtractor(unittest.TestCase):
@@ -118,7 +117,7 @@ class TestRoadExtractor(unittest.TestCase):
             self.assertTrue(os.path.exists(temp_path))
 
             # Verify file has content
-            with open(temp_path, "r", encoding="utf-8") as f:
+            with open(temp_path, encoding="utf-8") as f:
                 content = f.read()
                 self.assertIn("segment_id", content)  # Header
                 self.assertIn("way_1", content)  # Data

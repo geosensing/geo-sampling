@@ -20,6 +20,7 @@ using both the Python API and CLI commands.
 import os
 import geo_sampling as gs
 
+
 def main():
     # Configuration
     country = "India"
@@ -57,6 +58,7 @@ def main():
     road_summary = sampler.get_road_type_summary()
     print("Road type distribution:", dict(road_summary))
 
+
 if __name__ == "__main__":
     main()
 ```
@@ -73,7 +75,7 @@ This example produces real files you can examine:
 - **Size**: 1,220 road segments
 - **Coverage**: Complete NCT of Delhi road network
 - **Types**: All road types (trunk, primary, residential, etc.)
-- [📥 Download](../../examples/outputs/01_basic_workflow/delhi_all_roads.csv)
+- `examples/outputs/01_basic_workflow/delhi_all_roads.csv`
 :::
 
 :::{grid-item}
@@ -81,7 +83,7 @@ This example produces real files you can examine:
 - **Size**: 1,000 randomly sampled segments
 - **Method**: Random sampling with seed=42
 - **Use**: Ready for field data collection
-- [📥 Download](../../examples/outputs/01_basic_workflow/delhi_sampled_roads.csv)
+- `examples/outputs/01_basic_workflow/delhi_sampled_roads.csv`
 :::
 
 :::{grid-item}
@@ -89,7 +91,7 @@ This example produces real files you can examine:
 - **Type**: Geographic visualization
 - **Shows**: Sample distribution across Delhi
 - **Format**: High-resolution PNG
-- [📥 View Plot](../../examples/outputs/01_basic_workflow/delhi_sample_plot.png)
+- `examples/outputs/01_basic_workflow/delhi_sample_plot.png`
 :::
 
 :::{grid-item}
@@ -97,7 +99,7 @@ This example produces real files you can examine:
 - **Type**: Side-by-side comparison
 - **Shows**: All roads vs. sample
 - **Purpose**: Validate sampling coverage
-- [📥 View Plot](../../examples/outputs/01_basic_workflow/delhi_comparison_plot.png)
+- `examples/outputs/01_basic_workflow/delhi_comparison_plot.png`
 :::
 ::::
 
@@ -141,10 +143,7 @@ import geo_sampling as gs
 
 # One-liner for quick sampling
 sample = gs.sample_roads_for_region(
-    "India", "NCT of Delhi",
-    n=1000,
-    admin_level=1,
-    seed=42
+    "India", "NCT of Delhi", n=1000, admin_level=1, seed=42
 )
 
 # Quick plotting
@@ -163,9 +162,7 @@ Filter by specific road types for focused sampling:
 ```python
 # Extract only major roads
 extractor = gs.RoadExtractor("India", "NCT of Delhi")
-major_roads = extractor.get_roads(
-    road_types=["trunk", "primary", "secondary"]
-)
+major_roads = extractor.get_roads(road_types=["trunk", "primary", "secondary"])
 
 print(f"Major roads: {len(major_roads)} segments")
 
@@ -190,6 +187,7 @@ import pandas as pd
 import json
 from datetime import datetime
 
+
 def research_sampling_workflow(country, region, sample_size, study_name):
     """Complete research workflow with metadata tracking."""
 
@@ -200,15 +198,12 @@ def research_sampling_workflow(country, region, sample_size, study_name):
         "region": region,
         "sample_size": sample_size,
         "date_created": datetime.now().isoformat(),
-        "methodology": "stratified_sampling"
+        "methodology": "stratified_sampling",
     }
 
     # Extract and sample
     sample = gs.sample_roads_for_region(
-        country, region,
-        n=sample_size,
-        strategy="stratified",
-        seed=42
+        country, region, n=sample_size, strategy="stratified", seed=42
     )
 
     # Convert to DataFrame for analysis
@@ -216,8 +211,8 @@ def research_sampling_workflow(country, region, sample_size, study_name):
     df = sampler.to_dataframe()
 
     # Add study metadata to DataFrame
-    df['study_id'] = study_name
-    df['sample_date'] = metadata['date_created']
+    df["study_id"] = study_name
+    df["sample_date"] = metadata["date_created"]
 
     # Save with metadata
     output_file = f"{study_name.lower().replace(' ', '_')}_sample.csv"
@@ -234,11 +229,10 @@ def research_sampling_workflow(country, region, sample_size, study_name):
 
     return df
 
+
 # Run research workflow
 study_data = research_sampling_workflow(
-    "Thailand", "Bangkok",
-    sample_size=500,
-    study_name="Bangkok Traffic Study 2024"
+    "Thailand", "Bangkok", sample_size=500, study_name="Bangkok Traffic Study 2024"
 )
 ```
 
@@ -246,6 +240,7 @@ study_data = research_sampling_workflow(
 
 ```python
 import geo_sampling as gs
+
 
 def batch_process_regions(regions, sample_size=200):
     """Process multiple regions with consistent methodology."""
@@ -258,10 +253,7 @@ def batch_process_regions(regions, sample_size=200):
         try:
             # Sample roads
             sample = gs.sample_roads_for_region(
-                country, region,
-                n=sample_size,
-                strategy="stratified",
-                seed=42
+                country, region, n=sample_size, strategy="stratified", seed=42
             )
 
             # Save output
@@ -273,7 +265,7 @@ def batch_process_regions(regions, sample_size=200):
             results[f"{country}-{region}"] = {
                 "sample_size": len(sample),
                 "filename": filename,
-                "road_types": len(sampler.get_road_type_summary())
+                "road_types": len(sampler.get_road_type_summary()),
             }
 
             print(f"  ✓ {len(sample)} segments → {filename}")
@@ -284,12 +276,9 @@ def batch_process_regions(regions, sample_size=200):
 
     return results
 
+
 # Process multiple regions
-regions = [
-    ("Singapore", "Central"),
-    ("Thailand", "Bangkok"),
-    ("India", "NCT of Delhi")
-]
+regions = [("Singapore", "Central"), ("Thailand", "Bangkok"), ("India", "NCT of Delhi")]
 
 batch_results = batch_process_regions(regions, sample_size=300)
 
@@ -299,7 +288,9 @@ for region, result in batch_results.items():
     if "error" in result:
         print(f"  ❌ {region}: {result['error']}")
     else:
-        print(f"  ✅ {region}: {result['sample_size']} segments, {result['road_types']} road types")
+        print(
+            f"  ✅ {region}: {result['sample_size']} segments, {result['road_types']} road types"
+        )
 ```
 
 ### Data Analysis Integration
@@ -319,20 +310,27 @@ sampler = gs.RoadSampler(segments)
 df = sampler.to_dataframe()
 
 # Analyze road type distribution
-road_counts = df['osm_type'].value_counts()
+road_counts = df["osm_type"].value_counts()
 print("Road Type Distribution:")
 print(road_counts)
 
 # Calculate segment lengths (rough approximation)
-df['length_km'] = ((df['end_lat'] - df['start_lat'])**2 +
-                   (df['end_long'] - df['start_long'])**2)**0.5 * 111.32
+df["length_km"] = (
+    (df["end_lat"] - df["start_lat"]) ** 2 + (df["end_long"] - df["start_long"]) ** 2
+) ** 0.5 * 111.32
 
 # Summary statistics by road type
-summary_stats = df.groupby('osm_type').agg({
-    'length_km': ['count', 'mean', 'sum'],
-    'start_lat': ['min', 'max'],
-    'start_long': ['min', 'max']
-}).round(3)
+summary_stats = (
+    df.groupby("osm_type")
+    .agg(
+        {
+            "length_km": ["count", "mean", "sum"],
+            "start_lat": ["min", "max"],
+            "start_long": ["min", "max"],
+        }
+    )
+    .round(3)
+)
 
 print("\nSummary by Road Type:")
 print(summary_stats)
@@ -341,14 +339,14 @@ print(summary_stats)
 fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(15, 6))
 
 # Road type distribution
-road_counts.plot(kind='bar', ax=ax1)
-ax1.set_title('Road Type Distribution')
-ax1.set_ylabel('Number of Segments')
+road_counts.plot(kind="bar", ax=ax1)
+ax1.set_title("Road Type Distribution")
+ax1.set_ylabel("Number of Segments")
 
 # Length distribution
-df.boxplot(column='length_km', by='osm_type', ax=ax2)
-ax2.set_title('Segment Length by Road Type')
-ax2.set_ylabel('Length (km)')
+df.boxplot(column="length_km", by="osm_type", ax=ax2)
+ax2.set_title("Segment Length by Road Type")
+ax2.set_ylabel("Length (km)")
 
 plt.tight_layout()
 plt.show()
@@ -359,7 +357,7 @@ plt.show()
 - 🎯 Explore [Advanced Sampling Strategies](advanced.md)
 - 💻 Learn the [Command Line Interface](cli-usage.md)
 - 📚 Check the [API Reference](../reference/index.md)
-- 📁 Download [all example outputs](../../examples/outputs/)
+- 📁 Generated files in `examples/outputs/`
 
 ## Source Code
 

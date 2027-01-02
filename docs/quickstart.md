@@ -23,7 +23,7 @@ The output CSV contains these columns:
 
 Here's what a few rows look like:
 
-```csv
+```text
 segment_id,osm_id,osm_name,osm_type,start_lat,start_long,end_lat,end_long,length_m,stratum,inclusion_prob
 1,way_123,Orchard Road,primary,1.3048,103.8318,1.3052,103.8322,500.0,,0.02
 2,way_124,Marina Bay Drive,trunk,1.2966,103.8558,1.2970,103.8562,500.0,,0.02
@@ -47,7 +47,7 @@ sampler = gs.RoadSampler(segments)
 df = sampler.to_dataframe()
 
 # Analyze road type distribution
-road_type_counts = df['osm_type'].value_counts()
+road_type_counts = df["osm_type"].value_counts()
 print("Road type distribution:")
 print(road_type_counts)
 ```
@@ -62,15 +62,16 @@ import geo_sampling as gs
 # 1. Get road summary to plan sample size
 summary = gs.get_road_summary("Thailand", "Bangkok")
 print(f"Total roads available: {summary['total_segments']:,}")
-print("Road types:", list(summary['road_types']))
+print("Road types:", list(summary["road_types"]))
 
 # 2. Extract and sample with stratification
 sample = gs.sample_roads_for_region(
-    "Thailand", "Bangkok",
+    "Thailand",
+    "Bangkok",
     n=500,  # Sample size
     strategy="stratified",  # Maintain road type proportions
     road_types=["primary", "secondary", "tertiary"],  # Focus on major roads
-    seed=42  # Reproducible results
+    seed=42,  # Reproducible results
 )
 
 # 3. Export for field work
@@ -110,7 +111,7 @@ Always inspect a few segments manually:
 ```python
 # Look at first few segments
 for i, seg in enumerate(sample[:3]):
-    print(f"Segment {i+1}: {seg.osm_name} ({seg.osm_type})")
+    print(f"Segment {i + 1}: {seg.osm_name} ({seg.osm_type})")
     print(f"  From: {seg.start_lat:.4f}, {seg.start_long:.4f}")
     print(f"  To: {seg.end_lat:.4f}, {seg.end_long:.4f}")
 ```
@@ -133,7 +134,7 @@ metadata = {
     "strategy": "stratified",
     "road_types": ["primary", "secondary"],
     "seed": 42,
-    "date_created": "2024-01-15"
+    "date_created": "2024-01-15",
 }
 
 with open("sample_metadata.json", "w") as f:

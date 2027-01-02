@@ -7,8 +7,10 @@ functionality without requiring network access or real OSM data downloads.
 
 import os
 import random
-import geo_sampling as gs
+
 import matplotlib.pyplot as plt
+
+import geo_sampling as gs
 from geo_sampling._types import RoadSegment
 
 
@@ -291,7 +293,7 @@ def plot_segments_on_axis(ax, segments, title):
     # Color map for road types
     colors = ["red", "blue", "green", "orange", "purple", "brown", "pink", "gray"]
 
-    for i, (road_type, type_segments) in enumerate(road_types.items()):
+    for i, (_road_type, type_segments) in enumerate(road_types.items()):
         color = colors[i % len(colors)]
 
         for segment in type_segments:

@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Tests for geo_sampling type definitions and data structures.
@@ -10,7 +9,7 @@ proper serialization, validation, and type safety.
 
 import unittest
 
-from geo_sampling._types import RoadSegment, BoundingBox, RoadTypeFilter
+from geo_sampling._types import BoundingBox, RoadSegment, RoadTypeFilter
 
 
 class TestRoadSegment(unittest.TestCase):

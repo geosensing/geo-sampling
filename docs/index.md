@@ -51,39 +51,31 @@ reference/index
 ::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card}
+:::{grid-item-card} 🐍 **Python API Examples**
 :link: examples/python-api
 :link-type: doc
 
-🐍 **Python API Examples**
-^^^
 Learn the programmatic interface with complete examples
 :::
 
-:::{grid-item-card}
+:::{grid-item-card} 💻 **CLI Usage Guide**
 :link: examples/cli-usage
 :link-type: doc
 
-💻 **CLI Usage Guide**
-^^^
 Master the command-line interface for batch processing
 :::
 
-:::{grid-item-card}
+:::{grid-item-card} 🎯 **Advanced Sampling**
 :link: examples/advanced
 :link-type: doc
 
-🎯 **Advanced Sampling**
-^^^
 Sophisticated sampling strategies for complex research designs
 :::
 
-:::{grid-item-card}
+:::{grid-item-card} 📚 **API Reference**
 :link: reference/index
 :link-type: doc
 
-📚 **API Reference**
-^^^
 Complete documentation of classes and functions
 :::
 ::::
@@ -92,7 +84,6 @@ Complete documentation of classes and functions
 
 - 📖 **Documentation**: You're reading it!
 - 🐛 **Issues**: [GitHub Issues](https://github.com/geosensing/geo-sampling/issues)
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/geosensing/geo-sampling/discussions)
 
 ## License
 

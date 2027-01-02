@@ -1,18 +1,16 @@
 # Examples Gallery
 
-This section provides complete, working examples that demonstrate geo-sampling capabilities. All examples include real data outputs that you can download and examine.
+This section provides complete, working examples that demonstrate geo-sampling capabilities. Run the scripts to create output files locally.
 
 ## 🚀 Getting Started
 
 ::::{grid} 1 1 2 2
 :gutter: 3
 
-:::{grid-item-card}
+:::{grid-item-card} 🐍 **Python API Examples**
 :link: python-api
 :link-type: doc
 
-🐍 **Python API Examples**
-^^^
 Complete Python workflows with actual Delhi road data. Includes 1,220 road segments and 1,000-sample outputs.
 
 **Features:** Basic extraction, sampling, visualization
@@ -20,12 +18,10 @@ Complete Python workflows with actual Delhi road data. Includes 1,220 road segme
 **Output:** Sample plots and CSV files
 :::
 
-:::{grid-item-card}
+:::{grid-item-card} 💻 **Command Line Usage**
 :link: cli-usage
 :link-type: doc
 
-💻 **Command Line Usage**
-^^^
 Master the geo-sampling CLI with working examples and real command outputs.
 
 **Features:** All CLI commands with examples
@@ -33,12 +29,10 @@ Master the geo-sampling CLI with working examples and real command outputs.
 **Output:** Command logs and sample files
 :::
 
-:::{grid-item-card}
+:::{grid-item-card} 🎯 **Advanced Sampling**
 :link: advanced
 :link-type: doc
 
-🎯 **Advanced Sampling**
-^^^
 Sophisticated sampling strategies with Singapore road network examples.
 
 **Features:** Random, stratified, filtered sampling
@@ -46,14 +40,12 @@ Sophisticated sampling strategies with Singapore road network examples.
 **Output:** Comparison plots and multiple samples
 :::
 
-:::{grid-item-card}
-:link: /examples/outputs/
+:::{grid-item-card} 📁 **Download Outputs**
+:link: https://github.com/geosensing/geo-sampling/blob/public/examples/generate_sample_outputs.py
 :link-type: url
 :link-alt: Download Examples
 
-📁 **Download Outputs**
-^^^
-All example outputs are available for download. Browse CSV files, plots, and sample data.
+Generate example CSV files and plots locally.
 
 **Includes:** Sample datasets, visualizations, CLI logs
 **Format:** CSV, PNG, TXT files
@@ -63,22 +55,22 @@ All example outputs are available for download. Browse CSV files, plots, and sam
 
 ## 📊 Live Data Examples
 
-All examples use **real OpenStreetMap data** and generate **actual outputs** that are included with the package:
+The scripts write the following files under `examples/outputs/`:
 
 ### Delhi Basic Workflow
 - **Input**: NCT of Delhi administrative boundary
 - **Output**: 1,220 total road segments → 1,000 random sample
-- **Files**: [`delhi_all_roads.csv`](../examples/outputs/01_basic_workflow/delhi_all_roads.csv), [`delhi_sampled_roads.csv`](../examples/outputs/01_basic_workflow/delhi_sampled_roads.csv)
+- **Files**: `examples/outputs/01_basic_workflow/delhi_all_roads.csv`, `examples/outputs/01_basic_workflow/delhi_sampled_roads.csv`
 
 ### Singapore Advanced Sampling
 - **Input**: Singapore Central region
 - **Output**: Multiple sampling strategies (random, stratified, filtered)
-- **Files**: [`singapore_*.csv`](../examples/outputs/02_advanced_sampling/) with comparison plots
+- **Files**: `examples/outputs/02_advanced_sampling/` with comparison plots
 
 ### CLI Command Examples
 - **Input**: Various countries and regions
 - **Output**: Command logs and sample outputs
-- **Files**: [`commands_log.txt`](../examples/outputs/03_cli_usage/commands_log.txt)
+- **Files**: `examples/outputs/03_cli_usage/commands_log.txt`
 
 ## 🔍 Code + Data Philosophy
 
@@ -105,7 +97,7 @@ advanced
 - [CLI Examples](cli-usage.md) - For command-line workflows
 
 **By Complexity:**
-- [Basic Workflow](python-api.md#basic-workflow) - Start here
+- [Basic Workflow](python-api.md#basic-workflow-example) - Start here
 - [Advanced Sampling](advanced.md) - Multiple strategies
 - [Custom Integration](python-api.md#integration-examples) - Research workflows
 

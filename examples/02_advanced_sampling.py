@@ -1,5 +1,4 @@
 #!/usr/bin/env python
-# -*- coding: utf-8 -*-
 
 """
 Advanced Sampling Strategies Example
@@ -25,8 +24,10 @@ OUTPUT: Results are saved to examples/outputs/02_advanced_sampling/
 
 import os
 import time
-import geo_sampling as gs
+
 import matplotlib.pyplot as plt
+
+import geo_sampling as gs
 
 
 def show_cli_equivalents():
@@ -341,7 +342,7 @@ def plot_segments_on_axis(ax, segments, title):
     # Color map for road types
     colors = ["red", "blue", "green", "orange", "purple", "brown", "pink"]
 
-    for i, (road_type, type_segments) in enumerate(road_types.items()):
+    for i, (_road_type, type_segments) in enumerate(road_types.items()):
         color = colors[i % len(colors)]
 
         for segment in type_segments:

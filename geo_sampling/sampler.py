@@ -5,7 +5,6 @@ import random
 import warnings
 from collections import defaultdict
 from dataclasses import replace
-from typing import List, Optional, Union, Dict
 from pathlib import Path
 
 from ._types import SEGMENT_COLUMNS, RoadSegment, RoadTypeFilter
@@ -15,7 +14,7 @@ from .visualization import RoadPlotter
 class RoadSampler:
     """Class for sampling road segments with various strategies."""
 
-    def __init__(self, segments: List[RoadSegment]):
+    def __init__(self, segments: list[RoadSegment]):
         """Initialize sampler with road segments.
 
         Args:
@@ -25,8 +24,8 @@ class RoadSampler:
         self._validate_segments()
 
     def random_sample(
-        self, n: int, road_types: RoadTypeFilter = None, seed: Optional[int] = None
-    ) -> List[RoadSegment]:
+        self, n: int, road_types: RoadTypeFilter = None, seed: int | None = None
+    ) -> list[RoadSegment]:
         """Get random sample of road segments.
 
         Args:
@@ -61,8 +60,8 @@ class RoadSampler:
         n: int,
         by: str = "osm_type",
         road_types: RoadTypeFilter = None,
-        seed: Optional[int] = None,
-    ) -> List[RoadSegment]:
+        seed: int | None = None,
+    ) -> list[RoadSegment]:
         """Get stratified sample maintaining proportions across strata.
 
         Args:
@@ -73,6 +72,9 @@ class RoadSampler:
 
         Returns:
             List of sampled RoadSegment objects
+
+        Raises:
+            ValueError: The sample exceeds the available population.
         """
         if seed is not None:
             random.seed(seed)
@@ -150,8 +152,8 @@ class RoadSampler:
         self,
         target_length_km: float,
         road_types: RoadTypeFilter = None,
-        seed: Optional[int] = None,
-    ) -> List[RoadSegment]:
+        seed: int | None = None,
+    ) -> list[RoadSegment]:
         """Sample segments to approximate a target total length.
 
         Args:
@@ -161,6 +163,9 @@ class RoadSampler:
 
         Returns:
             List of sampled RoadSegment objects
+
+        Raises:
+            ValueError: A segment lacks a length or the mean length is not positive.
         """
         if seed is not None:
             random.seed(seed)
@@ -170,8 +175,12 @@ class RoadSampler:
         if not available_segments:
             return []
 
-        lengths = [segment.length_m for segment in available_segments]
-        if any(length is None for length in lengths):
+        lengths = [
+            segment.length_m
+            for segment in available_segments
+            if segment.length_m is not None
+        ]
+        if len(lengths) != len(available_segments):
             raise ValueError(
                 "sample_by_length needs segments with length_m; extract the "
                 "roads again to record lengths"
@@ -194,8 +203,8 @@ class RoadSampler:
 
     @staticmethod
     def _draw(
-        segments: List[RoadSegment], n: int, stratum: Optional[str] = None
-    ) -> List[RoadSegment]:
+        segments: list[RoadSegment], n: int, stratum: str | None = None
+    ) -> list[RoadSegment]:
         """Draw n segments with equal probability and record that probability.
 
         Segments that already carry an inclusion probability are a sample
@@ -216,7 +225,7 @@ class RoadSampler:
 
     def get_road_type_summary(
         self, road_types: RoadTypeFilter = None
-    ) -> Dict[str, int]:
+    ) -> dict[str, int]:
         """Get count summary by road type.
 
         Args:
@@ -233,7 +242,7 @@ class RoadSampler:
 
         return dict(summary)
 
-    def save_csv(self, segments: List[RoadSegment], path: Union[str, Path]) -> None:
+    def save_csv(self, segments: list[RoadSegment], path: str | Path) -> None:
         """Save segments to CSV file.
 
         Args:
@@ -250,8 +259,8 @@ class RoadSampler:
 
     def plot_sample(
         self,
-        sample: List[RoadSegment],
-        title: Optional[str] = None,
+        sample: list[RoadSegment],
+        title: str | None = None,
         show_comparison: bool = True,
         figsize: tuple = (12, 10),
     ) -> None:
@@ -272,7 +281,7 @@ class RoadSampler:
                 title = f"Road Segments Sample (N = {len(sample)})"
             plotter.plot(sample, title=title)
 
-    def to_dataframe(self, segments: List[RoadSegment]):
+    def to_dataframe(self, segments: list[RoadSegment]):
         """Convert segments to pandas DataFrame.
 
         Args:
@@ -286,7 +295,7 @@ class RoadSampler:
         data = [segment.to_dict() for segment in segments]
         return pd.DataFrame(data)
 
-    def _filter_by_road_types(self, road_types: RoadTypeFilter) -> List[RoadSegment]:
+    def _filter_by_road_types(self, road_types: RoadTypeFilter) -> list[RoadSegment]:
         """Filter segments by road types."""
         if not road_types:
             return self.segments
@@ -306,7 +315,7 @@ class RoadSampler:
             raise ValueError("All segments must be RoadSegment objects")
 
 
-def load_segments_from_csv(path: Union[str, Path]) -> List[RoadSegment]:
+def load_segments_from_csv(path: str | Path) -> list[RoadSegment]:
     """Load road segments from CSV file.
 
     Args:
@@ -317,7 +326,7 @@ def load_segments_from_csv(path: Union[str, Path]) -> List[RoadSegment]:
     """
     segments = []
 
-    with open(path, "r", encoding="utf-8") as f:
+    with open(path, encoding="utf-8") as f:
         reader = csv.DictReader(f)
         for row in reader:
             segments.append(RoadSegment.from_dict(row))
@@ -326,12 +335,12 @@ def load_segments_from_csv(path: Union[str, Path]) -> List[RoadSegment]:
 
 
 def sample_roads(
-    segments: List[RoadSegment],
+    segments: list[RoadSegment],
     n: int,
     road_types: RoadTypeFilter = None,
     strategy: str = "random",
-    seed: Optional[int] = None,
-) -> List[RoadSegment]:
+    seed: int | None = None,
+) -> list[RoadSegment]:
     """Convenience function to sample roads.
 
     Args:
@@ -343,6 +352,9 @@ def sample_roads(
 
     Returns:
         List of sampled RoadSegment objects
+
+    Raises:
+        ValueError: The sampling strategy is unknown.
     """
     sampler = RoadSampler(segments)
 

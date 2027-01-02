@@ -1,6 +1,5 @@
 """Visualization utilities for road segments."""
 
-from typing import List, Dict
 import matplotlib.pyplot as plt
 from matplotlib import colors
 
@@ -17,13 +16,13 @@ class RoadPlotter:
             figsize: Figure size for plots
         """
         self.figsize = figsize
-        self.color_map: Dict[str, str] = {}
+        self.color_map: dict[str, str] = {}
         self._color_values = list(colors.CSS4_COLORS.keys())
         self._color_index = 0
 
     def plot(
         self,
-        segments: List[RoadSegment],
+        segments: list[RoadSegment],
         title: str = "Road Segments",
         show_legend: bool = True,
         grid: bool = True,
@@ -42,46 +41,13 @@ class RoadPlotter:
 
         fig, ax = plt.subplots(figsize=self.figsize)
 
-        # Track which road types we've already added to legend
-        legend_labels = set()
-
-        for segment in segments:
-            x_coords = [segment.start_long, segment.end_long]
-            y_coords = [segment.start_lat, segment.end_lat]
-
-            # Get color for this road type
-            color = self._get_road_color(segment.osm_type)
-
-            # Only add label if this road type hasn't been added yet
-            label = segment.osm_type if segment.osm_type not in legend_labels else ""
-            if label:
-                legend_labels.add(segment.osm_type)
-
-            ax.plot(
-                x_coords, y_coords, color=color, linewidth=1.2, label=label, alpha=0.8
-            )
-
-        # Format axes
-        ax.get_yaxis().get_major_formatter().set_useOffset(False)
-        ax.get_yaxis().get_major_formatter().set_scientific(False)
-        ax.get_xaxis().get_major_formatter().set_useOffset(False)
-        ax.get_xaxis().get_major_formatter().set_scientific(False)
-
-        ax.set_xlabel("Longitude")
-        ax.set_ylabel("Latitude")
-        ax.set_title(title)
-
-        if show_legend and legend_labels:
-            ax.legend(loc="best", fancybox=True, framealpha=0.7)
-
-        if grid:
-            ax.grid(True, alpha=0.3)
+        self._plot_on_axis(ax, segments, title, grid=grid, show_legend=show_legend)
 
         plt.tight_layout()
         plt.show()
 
     def plot_sample_comparison(
-        self, all_segments: List[RoadSegment], sampled_segments: List[RoadSegment]
+        self, all_segments: list[RoadSegment], sampled_segments: list[RoadSegment]
     ) -> None:
         """Plot comparison between all segments and sample.
 
@@ -102,7 +68,15 @@ class RoadPlotter:
         plt.tight_layout()
         plt.show()
 
-    def _plot_on_axis(self, ax, segments: List[RoadSegment], title: str) -> None:
+    def _plot_on_axis(
+        self,
+        ax,
+        segments: list[RoadSegment],
+        title: str,
+        *,
+        grid: bool = True,
+        show_legend: bool = True,
+    ) -> None:
         """Plot segments on a specific axis."""
         legend_labels = set()
 
@@ -119,18 +93,15 @@ class RoadPlotter:
                 x_coords, y_coords, color=color, linewidth=1.2, label=label, alpha=0.8
             )
 
-        # Format axis
-        ax.get_yaxis().get_major_formatter().set_useOffset(False)
-        ax.get_yaxis().get_major_formatter().set_scientific(False)
-        ax.get_xaxis().get_major_formatter().set_useOffset(False)
-        ax.get_xaxis().get_major_formatter().set_scientific(False)
+        ax.ticklabel_format(axis="both", style="plain", useOffset=False)
 
         ax.set_xlabel("Longitude")
         ax.set_ylabel("Latitude")
         ax.set_title(title)
-        ax.grid(True, alpha=0.3)
+        if grid:
+            ax.grid(True, alpha=0.3)
 
-        if legend_labels:
+        if show_legend and legend_labels:
             ax.legend(loc="best", fancybox=True, framealpha=0.7)
 
     def _get_road_color(self, road_type: str) -> str:
@@ -146,7 +117,7 @@ class RoadPlotter:
 
 
 def plot_road_segments(
-    segments: List[RoadSegment],
+    segments: list[RoadSegment],
     title: str = "Road Segments",
     figsize: tuple = (12, 10),
     show_legend: bool = True,

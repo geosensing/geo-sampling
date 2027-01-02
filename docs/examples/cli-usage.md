@@ -40,7 +40,9 @@ import geo_sampling as gs
 
 extractor = gs.RoadExtractor("India", "NCT of Delhi")
 roads = extractor.get_roads(road_types=["primary", "secondary", "trunk"])
-extractor.save_csv("delhi_major_roads.csv", road_types=["primary", "secondary", "trunk"])
+extractor.save_csv(
+    "delhi_major_roads.csv", road_types=["primary", "secondary", "trunk"]
+)
 ```
 
 ### Sample Command
@@ -123,11 +125,7 @@ import geo_sampling as gs
 
 # One-liner using convenience function
 sample = gs.sample_roads_for_region(
-    "Singapore", "Central",
-    n=100,
-    admin_level=1,
-    strategy="random",
-    seed=42
+    "Singapore", "Central", n=100, admin_level=1, strategy="random", seed=42
 )
 
 # Save sample
@@ -245,9 +243,9 @@ geo-sampling info "Thailand" "Phuket"
 
 Real command outputs are available for download:
 
-**📁 Command Logs**: [commands_log.txt](../../examples/outputs/03_cli_usage/commands_log.txt)
+**📁 Command Logs**: `examples/outputs/03_cli_usage/commands_log.txt`
 
-**📁 Sample Outputs**: [CLI sample files](../../examples/outputs/03_cli_usage/sample_outputs/)
+**📁 Sample Outputs**: `examples/outputs/03_cli_usage/sample_outputs/`
 
 ### Example Output Format
 
@@ -376,10 +374,10 @@ geo-sampling --version
 - 🐍 See [Python API Examples](python-api.md) for programmatic usage
 - 🎯 Explore [Advanced Sampling](advanced.md) strategies
 - 📚 Check the [API Reference](../reference/index.md)
-- 📁 Download [example outputs](../../examples/outputs/)
+- 📁 Generated files in `examples/outputs/`
 
 ## Source Code
 
 Complete CLI examples are available:
 - [03_cli_usage.py](../../examples/03_cli_usage.py) - Demonstrates all CLI commands
-- [CLI output samples](../../examples/outputs/03_cli_usage/) - Real command outputs
+- `examples/outputs/03_cli_usage/` - Real command outputs

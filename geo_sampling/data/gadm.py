@@ -2,12 +2,11 @@
 
 import os
 import zipfile
-from typing import List, Tuple, Optional
 from urllib.parse import urljoin
 
 import requests
 import shapefile
-from shapely.geometry import Polygon
+from shapely.geometry import MultiPolygon, Polygon
 from shapely.ops import unary_union
 
 from .._types import BoundingBox
@@ -28,7 +27,7 @@ class GADMProvider:
         self.data_dir = data_dir
         os.makedirs(data_dir, exist_ok=True)
 
-    def get_country_list(self) -> List[str]:
+    def get_country_list(self) -> list[str]:
         """Get list of available countries from GADM.
 
         Returns:
@@ -88,8 +87,8 @@ class GADMProvider:
         return extract_dir
 
     def load_boundaries(
-        self, country_code: str, admin_level: int, region_name: Optional[str] = None
-    ) -> Tuple[List[str], Polygon, BoundingBox]:
+        self, country_code: str, admin_level: int, region_name: str | None = None
+    ) -> tuple[list[str], Polygon | MultiPolygon, BoundingBox]:
         """Load administrative boundaries for a country/region.
 
         Args:
@@ -99,6 +98,10 @@ class GADMProvider:
 
         Returns:
             Tuple of (region_names, combined_polygon, bounding_box)
+
+        Raises:
+            FileNotFoundError: The requested shapefile is missing.
+            ValueError: No matching polygon exists.
         """
         extract_dir = self.download_country_data(country_code)
         shapefile_path = os.path.join(
@@ -129,12 +132,14 @@ class GADMProvider:
         for record in sf.iterShapeRecords():
             shape = record.shape
             rec = record.record
+            if shape is None or rec is None:
+                continue
 
             # Get region name
             try:
                 name_index = field_names.index(name_field)
-                current_name = rec[name_index]
-            except (ValueError, IndexError):
+                current_name = str(rec[name_index])
+            except ValueError, IndexError:
                 current_name = "Unknown"
 
             # Filter by region name if specified
@@ -144,10 +149,10 @@ class GADMProvider:
             region_names.append(current_name)
 
             # Convert shape to Shapely polygon
-            if shape.shapeType == 5:  # Polygon
-                polygons.append(Polygon(shape.points))
-            elif shape.shapeType == 15:  # PolygonZ
-                polygons.append(Polygon([(x, y) for x, y, z in shape.points]))
+            if shape.shapeType in (5, 15):  # Polygon and PolygonZ
+                polygons.append(
+                    Polygon([(point[0], point[1]) for point in shape.points])
+                )
 
         if not polygons:
             if region_name:
@@ -161,6 +166,9 @@ class GADMProvider:
 
         # Combine all polygons
         combined_polygon = unary_union(polygons)
+
+        if not isinstance(combined_polygon, (Polygon, MultiPolygon)):
+            raise ValueError("Boundary union did not produce polygons")
 
         # Calculate bounding box
         bounds = combined_polygon.bounds
