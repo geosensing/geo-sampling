@@ -357,42 +357,40 @@ class TestRoadSampler(unittest.TestCase):
         """Test pandas DataFrame conversion using real pandas."""
         sample = self.sampler.random_sample(5, seed=42)
 
-        try:
-            import pandas as pd
+        import pandas as pd
 
-            # Test DataFrame conversion
-            result = self.sampler.to_dataframe(sample)
+        # Test DataFrame conversion
+        result = self.sampler.to_dataframe(sample)
 
-            # Should be a pandas DataFrame
-            self.assertIsInstance(result, pd.DataFrame)
+        # Should be a pandas DataFrame
+        self.assertIsInstance(result, pd.DataFrame)
 
-            # Should have correct number of rows
-            self.assertEqual(len(result), 5)
+        # Should have correct number of rows
+        self.assertEqual(len(result), 5)
 
-            # Should have expected columns
-            expected_columns = {
-                "segment_id",
-                "osm_id",
-                "osm_name",
-                "osm_type",
-                "start_lat",
-                "start_long",
-                "end_lat",
-                "end_long",
-                "length_m",
-                "stratum",
-                "inclusion_prob",
-            }
-            self.assertEqual(set(result.columns), expected_columns)
+        # Should have expected columns
+        expected_columns = {
+            "segment_id",
+            "osm_id",
+            "osm_name",
+            "osm_type",
+            "start_lat",
+            "start_long",
+            "end_lat",
+            "end_long",
+            "length_m",
+            "stratum",
+            "inclusion_prob",
+        }
+        self.assertEqual(set(result.columns), expected_columns)
 
-            # Check data types
-            self.assertEqual(result["segment_id"].dtype, "int64")
-            self.assertEqual(result["osm_id"].dtype, "object")
-            self.assertTrue(result["start_lat"].dtype in ["float64", "float32"])
-
-        except ImportError:
-            # Skip this test if pandas is not available
-            self.skipTest("pandas not available for testing")
+        # Check data types
+        self.assertEqual(result["segment_id"].dtype, "int64")
+        self.assertTrue(pd.api.types.is_string_dtype(result["osm_id"]))
+        self.assertEqual(
+            result["osm_id"].tolist(), [segment.osm_id for segment in sample]
+        )
+        self.assertTrue(result["start_lat"].dtype in ["float64", "float32"])
 
 
 class TestSamplingUtilityFunctions(unittest.TestCase):
