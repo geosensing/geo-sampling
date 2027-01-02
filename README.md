@@ -31,7 +31,7 @@ Collect data on the highlighted segments.
 
 ### Prerequisites
 
-The package requires Python 3.11 or higher. Install the package from PyPI:
+The package requires Python 3.14 or higher. Install the package from PyPI:
 
 ```bash
 pip install geo-sampling
