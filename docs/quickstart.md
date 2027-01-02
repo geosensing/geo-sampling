@@ -119,7 +119,7 @@ for i, seg in enumerate(sample[:3]):
 ### 3. Validate Geographic Bounds
 Plot samples to ensure they cover your intended study area:
 ```python
-gs.quick_plot(sample, title="Sample Coverage Check")
+gs.plot_road_segments(sample, title="Sample Coverage Check")
 ```
 
 ### 4. Document Your Methodology
