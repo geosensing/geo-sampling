@@ -7,6 +7,7 @@ from urllib.parse import urljoin
 import requests
 import shapefile
 from shapely.geometry import MultiPolygon, Polygon
+from shapely.geometry import shape as geometry_from_geojson
 from shapely.ops import unary_union
 
 from .._types import BoundingBox
@@ -143,16 +144,18 @@ class GADMProvider:
                 current_name = "Unknown"
 
             # Filter by region name if specified
-            if region_name and region_name.lower() not in current_name.lower():
+            if (
+                region_name
+                and region_name.strip().casefold() != current_name.strip().casefold()
+            ):
                 continue
 
-            region_names.append(current_name)
-
-            # Convert shape to Shapely polygon
-            if shape.shapeType in (5, 15):  # Polygon and PolygonZ
-                polygons.append(
-                    Polygon([(point[0], point[1]) for point in shape.points])
-                )
+            if shape.shapeType in (5, 15, 25):
+                # PyShp preserves ring boundaries and identifies holes by winding.
+                geometry = geometry_from_geojson(dict(shape.__geo_interface__))
+                if isinstance(geometry, (Polygon, MultiPolygon)):
+                    polygons.append(geometry)
+                    region_names.append(current_name)
 
         if not polygons:
             if region_name:

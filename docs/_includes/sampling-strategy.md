@@ -8,7 +8,7 @@ Get all the streets in the region of interest from [OpenStreetMap](https://www.o
 
 1. Downloads administrative boundary data from [GADM](https://gadm.org/) in ESRI format
 2. Identifies the geographic bounds of your region of interest
-3. Extracts road data from [BBBike.org](http://extract.bbbike.org) for the bounded area
+3. Clips the local WGS84 roads shapefile named by `GEO_SAMPLING_ROADS` to the region
 4. Processes the road network into manageable segments
 
 Administrative levels are hierarchical - cities are nested in states, which are nested in countries. You can sample at any administrative level depending on your research needs.

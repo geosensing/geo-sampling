@@ -19,7 +19,7 @@ cli
 ### extractor
 The `extractor` module handles downloading and processing OpenStreetMap data:
 - Downloads administrative boundaries from GADM
-- Fetches OSM road data from BBBike.org
+- Reads local OSM roads from `GEO_SAMPLING_ROADS` when set
 - Processes and segments road shapefiles
 - Outputs structured CSV files
 

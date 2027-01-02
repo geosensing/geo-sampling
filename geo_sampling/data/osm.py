@@ -3,6 +3,7 @@
 import os
 import time
 import zipfile
+from itertools import pairwise
 from urllib.parse import urlencode
 
 import pyproj
@@ -10,6 +11,7 @@ import requests
 import shapefile
 import utm
 from bs4 import BeautifulSoup
+from shapely import get_parts
 from shapely.geometry import LineString, MultiPolygon, Polygon
 
 from .._types import BoundingBox, RoadSegment
@@ -18,7 +20,7 @@ from .._types import BoundingBox, RoadSegment
 class OSMProvider:
     """Provider for OpenStreetMap data via BBBike.org extract service."""
 
-    BBBIKE_BASE_URL = "http://extract.bbbike.org"
+    BBBIKE_BASE_URL = "https://extract.bbbike.org"
     MAX_EXTRACT_POINTS = 300
     MAX_WAIT_TIME = 50  # seconds
 
@@ -127,7 +129,7 @@ class OSMProvider:
         Returns:
             Download URL if ready, None if still processing
         """
-        status_url = f"http://download.bbbike.org/osm/extract/{extract_id}/"
+        status_url = f"https://download.bbbike.org/osm/extract/{extract_id}/"
 
         try:
             response = requests.get(status_url, timeout=10)
@@ -141,7 +143,7 @@ class OSMProvider:
                 if href.endswith(".zip") and "shp" in href:
                     # Found download link
                     download_url = (
-                        f"http://download.bbbike.org{href}"
+                        f"https://download.bbbike.org{href}"
                         if href.startswith("/")
                         else href
                     )
@@ -221,6 +223,8 @@ class OSMProvider:
         shapefile_path: str,
         road_types: list[str] | None = None,
         segment_length: int = 500,
+        *,
+        boundary: Polygon | MultiPolygon | None = None,
     ) -> list[RoadSegment]:
         """Extract road segments from OSM shapefile.
 
@@ -228,6 +232,7 @@ class OSMProvider:
             shapefile_path: Path to roads shapefile (without .shp)
             road_types: List of road types to include (None = all)
             segment_length: Target segment length in meters
+            boundary: Optional region for clipping local WGS84 roads
 
         Returns:
             List of RoadSegment objects
@@ -265,11 +270,18 @@ class OSMProvider:
             if shape.shapeType not in [3, 13]:  # Polyline, PolylineZ
                 continue
 
-            # Convert to LineString and split into segments
-            line = LineString([(point[0], point[1]) for point in shape.points])
-
-            # Split line into segments of specified length
-            split_segments = self._split_linestring(line, segment_length)
+            # A multipart road has no edge between the end of one part
+            # and the start of the next. Clip and split each part separately.
+            offsets = [*shape.parts, len(shape.points)]
+            split_segments = []
+            for start, stop in pairwise(offsets):
+                line = LineString([(p[0], p[1]) for p in shape.points[start:stop]])
+                clipped = line if boundary is None else line.intersection(boundary)
+                for piece in get_parts(clipped):
+                    if isinstance(piece, LineString) and not piece.is_empty:
+                        split_segments.extend(
+                            self._split_linestring(piece, segment_length)
+                        )
 
             for segment_line, length_m in split_segments:
                 coords = list(segment_line.coords)
@@ -298,6 +310,8 @@ class OSMProvider:
         """Simplify polygon to meet BBBike point limit."""
         if not isinstance(polygon, Polygon):
             raise ValueError("BBBike requires a single connected region polygon")
+        if polygon.interiors:
+            raise ValueError("BBBike cannot represent holes in a region polygon")
         if len(polygon.exterior.coords) <= self.MAX_EXTRACT_POINTS:
             return polygon
 
@@ -326,6 +340,8 @@ class OSMProvider:
         itself is the straight line between its end points, which is shorter
         than the road wherever the road bends.
         """
+        if segment_length <= 0:
+            raise ValueError("Segment length must be positive")
         if line.length == 0:
             return []
 
