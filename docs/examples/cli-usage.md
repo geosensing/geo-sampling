@@ -318,7 +318,7 @@ Run with: `make REGION=Bangkok SAMPLE_SIZE=1000`
 Create reproducible sampling environment:
 
 ```dockerfile
-FROM python:3.11-slim
+FROM python:3.14-slim
 
 # Install geo-sampling
 RUN pip install geo-sampling
